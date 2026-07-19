@@ -1,0 +1,33 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: task-mongodb-container
+    ports:
+      - "27017:27017"
+    volumes:
+      - task-mongodb-data:/data/db
+
+  backend:
+    build:
+      context: ./backend
+    image: task-backend
+    container_name: task-backend-container
+    ports:
+      - "5001:5001"
+    environment:
+      MONGO_URL: mongodb://mongodb:27017/taskdb
+    depends_on:
+      - mongodb
+
+  frontend:
+    build:
+      context: ./frontend
+    image: task-frontend
+    container_name: task-frontend-container
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  task-mongodb-data:
